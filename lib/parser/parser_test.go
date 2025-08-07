@@ -335,6 +335,107 @@ func TestParseComments(t *testing.T) {
 	}
 }
 
+func TestParseListLiterals(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected *Node
+	}{
+		{
+			name:  "simple list literal",
+			input: "[[1 2 3]]",
+			expected: &Node{
+				Type: NodeList,
+				Children: []*Node{
+					{Type: NodeSymbol, Value: "quote", Line: 1, Column: 1},
+					{Type: NodeList, Children: []*Node{
+						{Type: NodeNumber, Value: 1, Line: 1, Column: 3},
+						{Type: NodeNumber, Value: 2, Line: 1, Column: 5},
+						{Type: NodeNumber, Value: 3, Line: 1, Column: 7},
+					}, Line: 1, Column: 2},
+				},
+				Line:   1,
+				Column: 1,
+			},
+		},
+		{
+			name:  "list literal with strings",
+			input: `[["hello" "world"]]`,
+			expected: &Node{
+				Type: NodeList,
+				Children: []*Node{
+					{Type: NodeSymbol, Value: "quote", Line: 1, Column: 1},
+					{Type: NodeList, Children: []*Node{
+						{Type: NodeString, Value: `"hello"`, Line: 1, Column: 3},
+						{Type: NodeString, Value: `"world"`, Line: 1, Column: 11},
+					}, Line: 1, Column: 2},
+				},
+				Line:   1,
+				Column: 1,
+			},
+		},
+		{
+			name:  "nested list literal",
+			input: "[[[1 2] [3 4]]]",
+			expected: &Node{
+				Type: NodeList,
+				Children: []*Node{
+					{Type: NodeSymbol, Value: "quote", Line: 1, Column: 1},
+					{Type: NodeList, Children: []*Node{
+						{Type: NodeList, Children: []*Node{
+							{Type: NodeNumber, Value: 1, Line: 1, Column: 3},
+							{Type: NodeNumber, Value: 2, Line: 1, Column: 5},
+						}, Line: 1, Column: 2},
+						{Type: NodeList, Children: []*Node{
+							{Type: NodeNumber, Value: 3, Line: 1, Column: 8},
+							{Type: NodeNumber, Value: 4, Line: 1, Column: 10},
+						}, Line: 1, Column: 7},
+					}, Line: 1, Column: 2},
+				},
+				Line:   1,
+				Column: 1,
+			},
+		},
+		{
+			name:  "list literal in let binding (should not desugar)",
+			input: "[let [[x [[1 2 3]]]] x]",
+			expected: &Node{
+				Type: NodeList,
+				Children: []*Node{
+					{Type: NodeSymbol, Value: "let", Line: 1, Column: 1},
+					{Type: NodeList, Children: []*Node{
+						{Type: NodeList, Children: []*Node{
+							{Type: NodeSymbol, Value: "x", Line: 1, Column: 6},
+							{Type: NodeList, Children: []*Node{
+								{Type: NodeList, Children: []*Node{
+									{Type: NodeNumber, Value: 1, Line: 1, Column: 10},
+									{Type: NodeNumber, Value: 2, Line: 1, Column: 12},
+									{Type: NodeNumber, Value: 3, Line: 1, Column: 14},
+								}, Line: 1, Column: 9},
+							}, Line: 1, Column: 8},
+						}, Line: 1, Column: 5},
+					}, Line: 1, Column: 4},
+					{Type: NodeSymbol, Value: "x", Line: 1, Column: 18},
+				},
+				Line:   1,
+				Column: 1,
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := ParseString(tt.input)
+			if err != nil {
+				t.Fatalf("ParseString() error = %v", err)
+			}
+			if !nodesEqual(result, tt.expected) {
+				t.Errorf("ParseString() = %v, want %v", result, tt.expected)
+			}
+		})
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	tests := []struct {
 		name        string

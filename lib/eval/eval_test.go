@@ -451,6 +451,47 @@ func TestEvalComplexExamples(t *testing.T) {
 			input:    "[get {foo: 123} foo:]",
 			expected: 123,
 		},
+		{
+			name:  "list literal syntax",
+			input: "[[1 2 3]]",
+			expected: &parser.Node{Type: parser.NodeList, Children: []*parser.Node{
+				{Type: parser.NodeNumber, Value: 1},
+				{Type: parser.NodeNumber, Value: 2},
+				{Type: parser.NodeNumber, Value: 3},
+			}},
+		},
+		{
+			name:  "list literal with strings",
+			input: `[["hello" "world"]]`,
+			expected: &parser.Node{Type: parser.NodeList, Children: []*parser.Node{
+				{Type: parser.NodeString, Value: `"hello"`},
+				{Type: parser.NodeString, Value: `"world"`},
+			}},
+		},
+		{
+			name:     "object function call",
+			input:    "[let [[x {foo: [lambda [] \"hello\"]}]] [x.foo]]",
+			expected: `"hello"`,
+		},
+		{
+			name:     "object function call with parameters",
+			input:    "[let [[x {add: [lambda [a b] [+ a b]]}]] [x.add 5 3]]",
+			expected: 8,
+		},
+		{
+			name:  "nested list literal",
+			input: "[[[1 2] [3 4]]]",
+			expected: &parser.Node{Type: parser.NodeList, Children: []*parser.Node{
+				{Type: parser.NodeList, Children: []*parser.Node{
+					{Type: parser.NodeNumber, Value: 1},
+					{Type: parser.NodeNumber, Value: 2},
+				}},
+				{Type: parser.NodeList, Children: []*parser.Node{
+					{Type: parser.NodeNumber, Value: 3},
+					{Type: parser.NodeNumber, Value: 4},
+				}},
+			}},
+		},
 	}
 
 	for _, tt := range tests {
