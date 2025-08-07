@@ -3,7 +3,6 @@ package parser
 import (
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/tdb-alcorn/gossip/lib/lexer"
 )
@@ -113,39 +112,28 @@ func (p *PreParser) desugarObjectLiteral() ([]Token, error) {
 		{Type: TokenIdentifier, Value: "new", Line: p.tokens[p.pos-1].Line, Column: p.tokens[p.pos-1].Column},
 	}
 
-	// Parse key-value pairs
-	for p.pos < len(p.tokens) && p.tokens[p.pos].Type != TokenRightBrace {
-		if p.tokens[p.pos].Type != TokenIdentifier {
-			return nil, fmt.Errorf("expected identifier in object literal at line %d, column %d",
-				p.tokens[p.pos].Line, p.tokens[p.pos].Column)
-		}
+	// Parse the first key-value pair
+	if p.pos >= len(p.tokens) || p.tokens[p.pos].Type != TokenIdentifier {
+		return nil, fmt.Errorf("expected identifier in object literal at line %d, column %d",
+			p.tokens[p.pos].Line, p.tokens[p.pos].Column)
+	}
 
-		key := p.tokens[p.pos]
+	key := p.tokens[p.pos]
+	p.pos++
+
+	// Add the key with colon
+	keyValue := key.Value + ":"
+	result = append(result, Token{Type: TokenIdentifier, Value: keyValue, Line: key.Line, Column: key.Column})
+
+	// Skip colon if present
+	if p.pos < len(p.tokens) && p.tokens[p.pos].Type == TokenQuote {
 		p.pos++
+	}
 
-		// Add the key with quote (but don't double the colon)
-		keyValue := key.Value
-		if !strings.HasSuffix(keyValue, ":") {
-			keyValue = keyValue + ":"
-		}
-		result = append(result, Token{Type: TokenIdentifier, Value: keyValue, Line: key.Line, Column: key.Column})
-
-		// Skip colon if present
-		if p.pos < len(p.tokens) && p.tokens[p.pos].Type == TokenQuote {
-			p.pos++
-		}
-
-		// Add the value
-		if p.pos >= len(p.tokens) {
-			return nil, fmt.Errorf("unexpected end of input in object literal")
-		}
+	// Add all remaining tokens until the closing brace as the value
+	for p.pos < len(p.tokens) && p.tokens[p.pos].Type != TokenRightBrace {
 		result = append(result, p.tokens[p.pos])
 		p.pos++
-
-		// Skip comma if present
-		if p.pos < len(p.tokens) && p.tokens[p.pos].Type == TokenComma {
-			p.pos++
-		}
 	}
 
 	if p.pos >= len(p.tokens) || p.tokens[p.pos].Type != TokenRightBrace {

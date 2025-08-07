@@ -209,13 +209,7 @@ func (l *Lexer) readIdentifier(firstChar byte, startLine, startColumn int) (Toke
 	case "nil":
 		return Token{Type: TokenNil, Value: "nil", Line: startLine, Column: startColumn}, nil
 	default:
-		// Check if the next character is a colon (for quoted symbols)
-		if l.pos < len(l.input) && l.input[l.pos] == ':' {
-			value.WriteByte(':')
-			l.pos++
-			l.column++
-			ident = value.String()
-		}
+		// Don't automatically include colon in identifier - let it be a separate token
 		return Token{Type: TokenIdentifier, Value: ident, Line: startLine, Column: startColumn}, nil
 	}
 }
