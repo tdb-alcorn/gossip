@@ -284,6 +284,15 @@ func TestEvalSpecialForms(t *testing.T) {
 			}},
 		},
 		{
+			name:  "list literal",
+			input: "[[1 2 3]]",
+			expected: &parser.Node{Type: parser.NodeList, Children: []*parser.Node{
+				{Type: parser.NodeNumber, Value: 1},
+				{Type: parser.NodeNumber, Value: 2},
+				{Type: parser.NodeNumber, Value: 3},
+			}},
+		},
+		{
 			name:     "if true",
 			input:    "[if true 42 0]",
 			expected: 42,
