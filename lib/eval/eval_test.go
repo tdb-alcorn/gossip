@@ -432,6 +432,16 @@ func TestEvalComplexExamples(t *testing.T) {
 			input:    "[car [cdr [cons 1 [cons 2 3]]]]",
 			expected: []interface{}{2, 3},
 		},
+		{
+			name:     "object creation",
+			input:    "{foo: 123, bar: \"abc\"}",
+			expected: map[string]interface{}{"foo": 123, "bar": `"abc"`},
+		},
+		{
+			name:     "object field access",
+			input:    "[get {foo: 123} foo:]",
+			expected: 123,
+		},
 	}
 
 	for _, tt := range tests {
@@ -477,6 +487,22 @@ func equal(a, b interface{}) bool {
 			}
 			for i, v := range aSlice {
 				if !equal(v, bSlice[i]) {
+					return false
+				}
+			}
+			return true
+		}
+		return false
+	}
+
+	// Handle map comparison
+	if aMap, ok := a.(map[string]interface{}); ok {
+		if bMap, ok := b.(map[string]interface{}); ok {
+			if len(aMap) != len(bMap) {
+				return false
+			}
+			for key, aValue := range aMap {
+				if bValue, exists := bMap[key]; !exists || !equal(aValue, bValue) {
 					return false
 				}
 			}

@@ -606,5 +606,63 @@ func NewStandardEnvironment() *Environment {
 		return nil, nil
 	}))
 
+	// Object creation function
+	env.Set("new", BuiltinFunction(func(args []interface{}) (interface{}, error) {
+		if len(args) == 0 {
+			return make(map[string]interface{}), nil
+		}
+
+		// Create object from key-value pairs
+		obj := make(map[string]interface{})
+		for i := 0; i < len(args); i += 2 {
+			if i+1 >= len(args) {
+				return nil, fmt.Errorf("new expects even number of arguments (key-value pairs)")
+			}
+
+			key, ok := args[i].(string)
+			if !ok {
+				return nil, fmt.Errorf("new expects string keys, got %T", args[i])
+			}
+
+			// Remove trailing colon from key if present
+			if len(key) > 0 && key[len(key)-1] == ':' {
+				key = key[:len(key)-1]
+			}
+
+			obj[key] = args[i+1]
+		}
+
+		return obj, nil
+	}))
+
+	// Object field access function
+	env.Set("get", BuiltinFunction(func(args []interface{}) (interface{}, error) {
+		if len(args) != 2 {
+			return nil, fmt.Errorf("get expects exactly 2 arguments")
+		}
+
+		obj, ok := args[0].(map[string]interface{})
+		if !ok {
+			return nil, fmt.Errorf("get expects object as first argument, got %T", args[0])
+		}
+
+		key, ok := args[1].(string)
+		if !ok {
+			return nil, fmt.Errorf("get expects string as second argument, got %T", args[1])
+		}
+
+		// Remove trailing colon from key if present
+		if len(key) > 0 && key[len(key)-1] == ':' {
+			key = key[:len(key)-1]
+		}
+
+		value, exists := obj[key]
+		if !exists {
+			return nil, fmt.Errorf("field '%s' not found in object", key)
+		}
+
+		return value, nil
+	}))
+
 	return env
 }
