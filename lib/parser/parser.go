@@ -93,6 +93,26 @@ func (p *PreParser) Desugar() ([]Token, error) {
 				return nil, err
 			}
 			result = append(result, transformed...)
+		} else if p.pos+1 < len(p.tokens) &&
+			p.tokens[p.pos].Type == TokenLeftBracket &&
+			p.tokens[p.pos+1].Type == TokenLeftBracket {
+			// Handle list literal [[ -> [quote [ (but not in special forms)
+			// Check if we're in a let binding or other special form
+			if p.pos > 0 && p.tokens[p.pos-1].Type == TokenIdentifier {
+				prevToken := p.tokens[p.pos-1].Value
+				if prevToken == "let" || prevToken == "define" || prevToken == "if" {
+					// Don't desugar in special forms
+					result = append(result, p.tokens[p.pos])
+					p.pos++
+					continue
+				}
+			}
+
+			transformed, err := p.desugarListLiteral()
+			if err != nil {
+				return nil, err
+			}
+			result = append(result, transformed...)
 		} else {
 			result = append(result, p.tokens[p.pos])
 			p.pos++
@@ -162,6 +182,21 @@ func (p *PreParser) desugarFieldAccess() ([]Token, error) {
 		{Type: TokenIdentifier, Value: field.Value + ":", Line: field.Line, Column: field.Column},
 		{Type: TokenRightBracket, Value: "]", Line: field.Line, Column: field.Column},
 	}
+
+	return result, nil
+}
+
+func (p *PreParser) desugarListLiteral() ([]Token, error) {
+	// Skip the first [
+	p.pos++
+
+	// Transform [[ -> [quote [
+	result := []Token{
+		{Type: TokenLeftBracket, Value: "[", Line: p.tokens[p.pos-1].Line, Column: p.tokens[p.pos-1].Column},
+		{Type: TokenIdentifier, Value: "quote", Line: p.tokens[p.pos-1].Line, Column: p.tokens[p.pos-1].Column},
+	}
+
+	// Don't skip the second [ - let it be processed normally
 
 	return result, nil
 }
