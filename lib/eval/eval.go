@@ -49,7 +49,7 @@ func NewEvaluator(env *Environment) *Evaluator {
 // Eval evaluates an AST node
 func (e *Evaluator) Eval(node *parser.Node) (interface{}, error) {
 	if node == nil {
-		return nil, fmt.Errorf("cannot evaluate nil node")
+		return nil, nil // Return nil for empty expressions (like comments)
 	}
 
 	switch node.Type {
@@ -540,6 +540,45 @@ func NewStandardEnvironment() *Environment {
 		return true, nil
 	}))
 
+	env.Set(">", BuiltinFunction(func(args []interface{}) (interface{}, error) {
+		if len(args) < 2 {
+			return nil, fmt.Errorf("> expects at least 2 arguments")
+		}
+		for i := 0; i < len(args)-1; i++ {
+			switch a := args[i].(type) {
+			case int:
+				switch b := args[i+1].(type) {
+				case int:
+					if a <= b {
+						return false, nil
+					}
+				case float64:
+					if float64(a) <= b {
+						return false, nil
+					}
+				default:
+					return nil, fmt.Errorf("> expects numbers, got %T", args[i+1])
+				}
+			case float64:
+				switch b := args[i+1].(type) {
+				case int:
+					if a <= float64(b) {
+						return false, nil
+					}
+				case float64:
+					if a <= b {
+						return false, nil
+					}
+				default:
+					return nil, fmt.Errorf("> expects numbers, got %T", args[i+1])
+				}
+			default:
+				return nil, fmt.Errorf("> expects numbers, got %T", args[i])
+			}
+		}
+		return true, nil
+	}))
+
 	// List functions
 	env.Set("cons", BuiltinFunction(func(args []interface{}) (interface{}, error) {
 		if len(args) != 2 {
@@ -569,9 +608,9 @@ func NewStandardEnvironment() *Environment {
 	}))
 
 	// Type predicates
-	env.Set("null?", BuiltinFunction(func(args []interface{}) (interface{}, error) {
+	env.Set("nil?", BuiltinFunction(func(args []interface{}) (interface{}, error) {
 		if len(args) != 1 {
-			return nil, fmt.Errorf("null? expects exactly 1 argument")
+			return nil, fmt.Errorf("nil? expects exactly 1 argument")
 		}
 		return args[0] == nil, nil
 	}))

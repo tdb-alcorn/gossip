@@ -194,6 +194,11 @@ func (p *Parser) Parse() (*Node, error) {
 		return nil, err
 	}
 
+	// Skip any remaining comments before checking for unexpected tokens
+	for p.pos < len(p.tokens) && p.tokens[p.pos].Type == TokenComment {
+		p.pos++
+	}
+
 	if p.pos < len(p.tokens) && p.tokens[p.pos].Type != TokenEOF {
 		return nil, fmt.Errorf("unexpected token at end: %v", p.tokens[p.pos])
 	}
@@ -231,6 +236,11 @@ func (p *Parser) parseExpression() (*Node, error) {
 		return &Node{Type: NodeSymbol, Value: token.Value, Line: token.Line, Column: token.Column}, nil
 	case TokenComment:
 		p.pos++ // Skip comments
+		// If we're at the end of tokens after skipping comment, return nil
+		if p.pos >= len(p.tokens) || p.tokens[p.pos].Type == TokenEOF {
+			return nil, nil
+		}
+		// Continue parsing after the comment
 		return p.parseExpression()
 	default:
 		return nil, fmt.Errorf("unexpected token %v at line %d, column %d", token, token.Line, token.Column)

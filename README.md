@@ -82,13 +82,13 @@ Gossip Lisp uses a modern Lisp syntax with some unique features:
 ### Basic Values
 
 ```lisp
-42          ; Integer
-3.14        ; Float
-"hello"     ; String
-true        ; Boolean
-false       ; Boolean
-nil         ; Nil/Empty value
-foo:        ; Quoted symbol (returns the symbol as-is)
+42          // Integer
+3.14        // Float
+"hello"     // String
+true        // Boolean
+false       // Boolean
+nil         // Nil/Empty value
+foo:        // Quoted symbol (returns the symbol as-is)
 ```
 
 ### Lists and Function Calls
@@ -96,26 +96,26 @@ foo:        ; Quoted symbol (returns the symbol as-is)
 Lists are enclosed in square brackets `[]`:
 
 ```lisp
-[+ 1 2 3]           ; Function call: (+ 1 2 3)
-[define x 42]       ; Special form: (define x 42)
-[if [> x 0] 1 -1]  ; Nested expressions
+[+ 1 2 3]           // Function call: (+ 1 2 3)
+[define x 42]       // Special form: (define x 42)
+[if [> x 0] 1 -1]  // Nested expressions
 ```
 
 ### Arithmetic Operations
 
 ```lisp
-[+ 1 2 3]      ; Addition: 6
-[- 10 3]       ; Subtraction: 7
-[* 2 3 4]      ; Multiplication: 24
-[/ 10 2]       ; Division: 5.0
+[+ 1 2 3]      // Addition: 6
+[- 10 3]       // Subtraction: 7
+[* 2 3 4]      // Multiplication: 24
+[/ 10 2]       // Division: 5.0
 ```
 
 ### Comparison Operations
 
 ```lisp
-[= 1 1]        ; Equality: true
-[< 1 2]        ; Less than: true
-[> 5 3]        ; Greater than: true
+[= 1 1]        // Equality: true
+[< 1 2]        // Less than: true
+[> 5 3]        // Greater than: true
 ```
 
 ### Variables and Definitions
@@ -136,16 +136,16 @@ Lists are enclosed in square brackets `[]`:
 ### Control Flow
 
 ```lisp
-[if [> x 0] "positive" "negative"]  ; Conditional
-[if [= x 0] "zero" [if [> x 0] "positive" "negative"]]  ; Nested if
+[if [> x 0] "positive" "negative"]  // Conditional
+[if [= x 0] "zero" [if [> x 0] "positive" "negative"]]  // Nested if
 ```
 
 ### Lists and List Operations
 
 ```lisp
-[cons 1 2]     ; Create pair: [1 2]
-[car [cons 1 2]]  ; Get first element: 1
-[cdr [cons 1 2]]  ; Get rest: 2
+[cons 1 2]     // Create pair: [1 2]
+[car [cons 1 2]]  // Get first element: 1
+[cdr [cons 1 2]]  // Get rest: 2
 ```
 
 ### Objects
@@ -179,6 +179,7 @@ obj.name:                                   ; Alternative syntax (desugared to g
 
 - `=` - Equality: `[= 1 1]` → `true`
 - `<` - Less than: `[< 1 2]` → `true`
+- `>` - Less than: `[> 1 2]` → `false`
 
 ### List Functions
 
@@ -188,7 +189,7 @@ obj.name:                                   ; Alternative syntax (desugared to g
 
 ### Type Predicates
 
-- `null?` - Check if nil: `[null? nil]` → `true`
+- `nil?` - Check if nil: `[nil? nil]` → `true`
 - `number?` - Check if number: `[number? 42]` → `true`
 - `string?` - Check if string: `[string? "hello"]` → `true`
 
@@ -220,7 +221,7 @@ obj.name:                                   ; Alternative syntax (desugared to g
       1 
       [* n [factorial [- n 1]]]]]]
 
-[factorial 5]  ; → 120
+[factorial 5]  // → 120
 ```
 
 ### Fibonacci Function
@@ -231,23 +232,25 @@ obj.name:                                   ; Alternative syntax (desugared to g
       n 
       [+ [fib [- n 1]] [fib [- n 2]]]]]]
 
-[fib 10]  ; → 55
+[fib 10]  // → 55
 ```
 
 ### Object Manipulation
 
 ```lisp
 [define person {name: "Alice", age: 30, city: "New York"}]
-[get person name:]  ; → "Alice"
-[get person age:]   ; → 30
+[get person name:]  // → "Alice"
+person.name         // → "Alice"
+[get person age:]   // → 30
+person.age          // → 30
 ```
 
 ### List Operations
 
 ```lisp
 [define list [cons 1 [cons 2 [cons 3 nil]]]]
-[car list]        ; → 1
-[car [cdr list]]  ; → 2
+[car list]        // → 1
+[car [cdr list]]  // → 2
 ```
 
 ## Project Structure

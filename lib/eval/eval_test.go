@@ -217,13 +217,13 @@ func TestEvalTypePredicates(t *testing.T) {
 		expected interface{}
 	}{
 		{
-			name:     "null? nil",
-			input:    "[null? nil]",
+			name:     "nil? nil",
+			input:    "[nil? nil]",
 			expected: true,
 		},
 		{
-			name:     "null? number",
-			input:    "[null? 42]",
+			name:     "nil? number",
+			input:    "[nil? 42]",
 			expected: false,
 		},
 		{

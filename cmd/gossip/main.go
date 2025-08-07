@@ -19,6 +19,8 @@ func prettyPrint(value interface{}) string {
 		return prettyPrintObject(v)
 	case *parser.Node:
 		return prettyPrintNode(v)
+	case *eval.UserFunction:
+		return "function"
 	case string:
 		// Don't add extra quotes for strings that are already quoted
 		if len(v) > 0 && v[0] == '"' && v[len(v)-1] == '"' {
