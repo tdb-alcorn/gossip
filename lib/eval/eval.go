@@ -93,12 +93,6 @@ func (e *Evaluator) evalList(node *parser.Node) (interface{}, error) {
 		return nil, nil // Empty list evaluates to nil
 	}
 
-	// Special case: if the list has exactly one element and that element is a list,
-	// return the nested list directly (e.g., [[1 2 3]] -> [1 2 3])
-	if len(node.Children) == 1 && node.Children[0].Type == parser.NodeList {
-		return node.Children[0], nil
-	}
-
 	// Get the first element (function)
 	funcNode := node.Children[0]
 
